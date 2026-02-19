@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
@@ -28,6 +28,20 @@
           }
         } catch {
           // If anything fails, fall back to default (light) theme.
+        }
+      })();
+
+      // Language / direction init — keep in sync with LANGUAGE_STORAGE_KEY in src/lib/language.ts
+      // Runs before React mounts so there is no layout direction flash on page load.
+      (function () {
+        try {
+          var lang = localStorage.getItem('bm-language');
+          if (lang === 'ar') {
+            document.documentElement.setAttribute('dir', 'rtl');
+            document.documentElement.setAttribute('lang', 'ar');
+          }
+        } catch {
+          // Falls back to dir="ltr" lang="en" already set on <html> above.
         }
       })();
     </script>

@@ -1,0 +1,17 @@
+{
+  "sidebar": {
+    "greeting": "Hello!",
+    "loading": "Loading...",
+    "logout": "Logout",
+    "switchToArabic": "عربي",
+    "switchToEnglish": "English"
+  },
+  "header": {
+    "toggleMenu": "Toggle menu",
+    "accountMenu": "Account menu",
+    "myAccount": "My Account",
+    "accountInfo": "Account Info",
+    "logout": "Logout",
+    "bankName": "Bank Muscat"
+  }
+}

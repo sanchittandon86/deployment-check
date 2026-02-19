@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap");
 
 /* Scan remote MFE source files so Core's Tailwind build covers all their utility classes.
    Remotes rely on Core's CSS — they do NOT inject their own global CSS when federated. */
@@ -56,6 +57,13 @@ a {
   font-weight: 500;
   color: inherit;
   text-decoration: inherit;
+}
+
+/* Arabic font — applied to the entire page (and all embedded MFEs) via the
+   dir attribute that Core sets on <html> when the user switches to Arabic.
+   No changes needed in any MFE for font switching to work. */
+[dir="rtl"] {
+  font-family: "Noto Sans Arabic", system-ui, sans-serif;
 }
 
 @theme inline {
