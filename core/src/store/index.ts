@@ -28,6 +28,13 @@ export const useThemeStore = create<ThemeState>((set) => ({
   setColor: (color) => set({ color }),
 }))
 
+export {
+  useNotificationStore,
+  useUnreadNotificationCount,
+  type NotificationItem,
+  type MfeNotificationDetail,
+} from './notificationStore'
+
 interface LanguageState {
   language: Language
   dir: Direction
