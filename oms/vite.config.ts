@@ -36,7 +36,7 @@ export default defineConfig({
         react: { requiredVersion: '^19.0.0', singleton: true },
         'react-dom': { requiredVersion: '^19.0.0', singleton: true },
         'react-router-dom': { singleton: true },
-      },
+      } as Record<string, { requiredVersion?: string; singleton?: boolean }>,
     }),
   ],
 })
