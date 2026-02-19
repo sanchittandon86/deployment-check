@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ExternalLink, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -42,6 +43,7 @@ const FREQUENCY_OPTIONS = [
 export default function CreateOrder() {
   const { instrumentId } = useParams();
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const instruments = useOmsStore((s) => s.instruments);
   const selectedInstrument = useOmsStore((s) => s.selectedInstrument);
@@ -96,15 +98,15 @@ export default function CreateOrder() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-      <Button variant="ghost" size="sm" onClick={handleBack} className="mb-4 -ml-2">
-        <ArrowLeft className="mr-1 h-4 w-4" />
-        Back to Instruments
+      <Button variant="ghost" size="sm" onClick={handleBack} className="mb-4 -ms-2">
+        <ArrowLeft className="me-1 h-4 w-4 rtl:rotate-180 transition-transform" />
+        {t('order.back')}
       </Button>
 
       <div className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight">Create Order</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{t('order.title')}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Review instrument details and place your order
+          {t('order.subtitle')}
         </p>
       </div>
 
@@ -112,30 +114,30 @@ export default function CreateOrder() {
         {/* ───── Instrument Details ───── */}
         <Card>
           <CardHeader>
-            <CardTitle>Instrument Details</CardTitle>
+            <CardTitle>{t('order.instrumentDetails')}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
-              <DetailField label="Name" value={selectedInstrument.name} />
-              <DetailField label="Ticker" value={selectedInstrument.ticker} className="font-bold text-primary" />
+              <DetailField label={t('order.name')} value={selectedInstrument.name} />
+              <DetailField label={t('order.ticker')} value={selectedInstrument.ticker} className="font-bold text-primary" />
               <div>
-                <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Asset Type</p>
+                <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{t('order.assetType')}</p>
                 <Badge variant="secondary" className="mt-1">{selectedInstrument.assetType}</Badge>
               </div>
-              <DetailField label="Sub Asset Type" value={selectedInstrument.subAssetType} />
+              <DetailField label={t('order.subAssetType')} value={selectedInstrument.subAssetType} />
               <DetailField
-                label="Price"
+                label={t('order.price')}
                 value={`${selectedInstrument.currency} ${selectedInstrument.price.toLocaleString(undefined, { minimumFractionDigits: 2 })}`}
                 className="font-bold text-emerald-600"
               />
-              <DetailField label="Exchange" value={selectedInstrument.exchange} />
+              <DetailField label={t('order.exchange')} value={selectedInstrument.exchange} />
             </div>
 
             <Separator />
 
             <Button variant="link" className="h-auto p-0 text-sm" asChild>
               <a href={selectedInstrument.factsheetUrl} target="_blank" rel="noopener noreferrer">
-                View Factsheet <ExternalLink className="ml-1 h-3.5 w-3.5" />
+                {t('order.viewFactsheet')} <ExternalLink className="ms-1 h-3.5 w-3.5" />
               </a>
             </Button>
           </CardContent>
@@ -144,19 +146,19 @@ export default function CreateOrder() {
         {/* ───── Order Form ───── */}
         <Card>
           <CardHeader>
-            <CardTitle>Order Form</CardTitle>
+            <CardTitle>{t('order.orderForm')}</CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-5">
               {/* Bank Account */}
               <div className="space-y-2">
-                <Label htmlFor="bankAccount">Bank Account</Label>
+                <Label htmlFor="bankAccount">{t('order.bankAccount')}</Label>
                 <Select
                   value={orderForm.bankAccountId}
                   onValueChange={(val) => setOrderField('bankAccountId', val)}
                 >
                   <SelectTrigger id="bankAccount" className="w-full">
-                    <SelectValue placeholder="Select a bank account" />
+                    <SelectValue placeholder={t('order.selectAccount')} />
                   </SelectTrigger>
                   <SelectContent>
                     {bankAccounts.map((ba) => (
@@ -170,7 +172,7 @@ export default function CreateOrder() {
 
               {/* Buy / Sell */}
               <div className="space-y-2">
-                <Label>Buy / Sell</Label>
+                <Label>{t('order.buySell')}</Label>
                 <Select
                   value={orderForm.transactionType}
                   onValueChange={setTransactionType}
@@ -179,9 +181,9 @@ export default function CreateOrder() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {TRANSACTION_TYPES.map((t) => (
-                      <SelectItem key={t.value} value={t.value}>
-                        {t.label}
+                    {TRANSACTION_TYPES.map((txn) => (
+                      <SelectItem key={txn.value} value={txn.value}>
+                        {txn.label}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -191,7 +193,7 @@ export default function CreateOrder() {
               {/* Order Type — hidden for SIP/SWP */}
               {!isSipSwp && (
                 <div className="space-y-2">
-                  <Label>Order Type</Label>
+                  <Label>{t('order.orderType')}</Label>
                   <div className="flex gap-2">
                     {['MKT', 'LMT'].map((type) => (
                       <Button
@@ -201,7 +203,7 @@ export default function CreateOrder() {
                         className="flex-1"
                         onClick={() => setOrderField('orderType', type)}
                       >
-                        {type === 'MKT' ? 'Market' : 'Limit'}
+                        {type === 'MKT' ? t('order.market') : t('order.limit')}
                       </Button>
                     ))}
                   </div>
@@ -211,7 +213,7 @@ export default function CreateOrder() {
               {/* Limit Price — only for LMT orders */}
               {isLimitOrder && !isSipSwp && (
                 <div className="space-y-2">
-                  <Label htmlFor="limitPrice">Limit Price ({selectedInstrument.currency})</Label>
+                  <Label htmlFor="limitPrice">{t('order.limitPrice')} ({selectedInstrument.currency})</Label>
                   <Input
                     id="limitPrice"
                     type="number"
@@ -226,7 +228,7 @@ export default function CreateOrder() {
 
               {/* Order By toggle */}
               <div className="space-y-2">
-                <Label>Order By</Label>
+                <Label>{t('order.orderBy')}</Label>
                 <div className="flex gap-2">
                   {['quantity', 'amount'].map((mode) => (
                     <Button
@@ -236,7 +238,7 @@ export default function CreateOrder() {
                       className="flex-1 capitalize"
                       onClick={() => setOrderField('orderBy', mode)}
                     >
-                      {mode}
+                      {t(`order.${mode}`)}
                     </Button>
                   ))}
                 </div>
@@ -245,10 +247,10 @@ export default function CreateOrder() {
               {/* Quantity */}
               <div className="space-y-2">
                 <Label htmlFor="quantity">
-                  Quantity
+                  {t('order.quantity')}
                   {isOrderByAmount && derivedQty !== null && (
-                    <span className="ml-2 text-xs font-normal text-muted-foreground">
-                      (≈ {derivedQty} units)
+                    <span className="ms-2 text-xs font-normal text-muted-foreground">
+                      (≈ {derivedQty} {t('order.units')})
                     </span>
                   )}
                 </Label>
@@ -266,7 +268,7 @@ export default function CreateOrder() {
 
               {/* Amount */}
               <div className="space-y-2">
-                <Label htmlFor="amount">Amount ({selectedInstrument.currency})</Label>
+                <Label htmlFor="amount">{t('order.amount')} ({selectedInstrument.currency})</Label>
                 <Input
                   id="amount"
                   type="number"
@@ -290,12 +292,12 @@ export default function CreateOrder() {
                     }
                   />
                   <Label htmlFor="feeException" className="cursor-pointer">
-                    Fee Exception Applicable
+                    {t('order.feeException')}
                   </Label>
                 </div>
                 {orderForm.feeExceptionApplicable && (
-                  <div className="space-y-2 pl-6">
-                    <Label htmlFor="exceptionFee">Exception Fee %</Label>
+                  <div className="space-y-2 ps-6">
+                    <Label htmlFor="exceptionFee">{t('order.exceptionFee')}</Label>
                     <Input
                       id="exceptionFee"
                       type="number"
@@ -315,7 +317,7 @@ export default function CreateOrder() {
                 <>
                   <Separator />
                   <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
-                    {orderForm.transactionType === 'sip' ? 'SIP' : 'SWP'} Settings
+                    {orderForm.transactionType === 'sip' ? t('order.sipSettings') : t('order.swpSettings')}
                   </p>
 
                   {/* Place first order today */}
@@ -328,13 +330,13 @@ export default function CreateOrder() {
                       }
                     />
                     <Label htmlFor="placeFirstOrder" className="cursor-pointer">
-                      Place first order today
+                      {t('order.placeFirstOrder')}
                     </Label>
                   </div>
 
                   {/* Start Date */}
                   <div className="space-y-2">
-                    <Label htmlFor="startDate">Start Date</Label>
+                    <Label htmlFor="startDate">{t('order.startDate')}</Label>
                     <Input
                       id="startDate"
                       type="date"
@@ -345,13 +347,13 @@ export default function CreateOrder() {
 
                   {/* Frequency */}
                   <div className="space-y-2">
-                    <Label>Frequency</Label>
+                    <Label>{t('order.frequency')}</Label>
                     <Select
                       value={orderForm.frequency}
                       onValueChange={(val) => setOrderField('frequency', val)}
                     >
                       <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Select frequency" />
+                        <SelectValue placeholder={t('order.selectFrequency')} />
                       </SelectTrigger>
                       <SelectContent>
                         {FREQUENCY_OPTIONS.map((f) => (
@@ -365,7 +367,7 @@ export default function CreateOrder() {
 
                   {/* Tenure */}
                   <div className="space-y-2">
-                    <Label htmlFor="tenure">Tenure</Label>
+                    <Label htmlFor="tenure">{t('order.tenure')}</Label>
                     <Input
                       id="tenure"
                       type="text"
@@ -378,7 +380,7 @@ export default function CreateOrder() {
                   {/* Number of Units & Installment Amount — mutually exclusive */}
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="numberOfUnits">Number of Units</Label>
+                      <Label htmlFor="numberOfUnits">{t('order.numberOfUnits')}</Label>
                       <Input
                         id="numberOfUnits"
                         type="number"
@@ -391,7 +393,7 @@ export default function CreateOrder() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="installmentAmount">Installment Amount</Label>
+                      <Label htmlFor="installmentAmount">{t('order.installmentAmount')}</Label>
                       <Input
                         id="installmentAmount"
                         type="number"
@@ -412,7 +414,7 @@ export default function CreateOrder() {
               {/* FX Rate */}
               {needsFx && fxRate && (
                 <div className="flex items-center justify-between rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-amber-800">FX Rate</span>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-amber-800">{t('order.fxRate')}</span>
                   <span className="text-sm font-semibold text-amber-800">
                     1 {selectedBank.currency} = {fxRate} {selectedInstrument.currency}
                   </span>
@@ -423,7 +425,7 @@ export default function CreateOrder() {
               <div className="rounded-lg border bg-muted/50 p-4 space-y-2">
                 {isLimitOrder && !isSipSwp && (
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-muted-foreground">Effective Price</span>
+                    <span className="text-xs text-muted-foreground">{t('order.effectivePrice')}</span>
                     <span className="text-xs font-semibold">
                       {selectedInstrument.currency}{' '}
                       {effectivePrice.toLocaleString(undefined, { minimumFractionDigits: 2 })}
@@ -431,7 +433,7 @@ export default function CreateOrder() {
                   </div>
                 )}
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-muted-foreground">Total Amount</span>
+                  <span className="text-sm text-muted-foreground">{t('order.totalAmount')}</span>
                   <span className="text-sm font-bold">
                     {selectedInstrument.currency}{' '}
                     {totalAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
@@ -440,7 +442,7 @@ export default function CreateOrder() {
                 {needsFx && totalInAccountCurrency && (
                   <div className="flex items-center justify-between">
                     <span className="text-xs text-muted-foreground">
-                      Equivalent ({selectedBank.currency})
+                      {t('order.equivalent')} ({selectedBank.currency})
                     </span>
                     <span className="text-xs font-semibold text-muted-foreground">
                       {selectedBank.currency}{' '}
@@ -453,11 +455,11 @@ export default function CreateOrder() {
               <Button type="submit" className="w-full" size="lg" disabled={isSubmitting}>
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Placing Order...
+                    <Loader2 className="me-2 h-4 w-4 animate-spin" />
+                    {t('order.placingOrder')}
                   </>
                 ) : (
-                  'Place Order'
+                  t('order.placeOrder')
                 )}
               </Button>
             </form>

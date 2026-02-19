@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { applyLanguage, getStoredLanguage, type Language, type Direction } from '@/lib/language'
 
 interface User {
   name: string
@@ -25,4 +26,25 @@ interface ThemeState {
 export const useThemeStore = create<ThemeState>((set) => ({
   color: 'black', // Default theme
   setColor: (color) => set({ color }),
+}))
+
+interface LanguageState {
+  language: Language
+  dir: Direction
+  isRTL: boolean
+  setLanguage: (language: Language) => void
+}
+
+export const useLanguageStore = create<LanguageState>((set) => ({
+  language: getStoredLanguage(),
+  dir: getStoredLanguage() === 'ar' ? 'rtl' : 'ltr',
+  isRTL: getStoredLanguage() === 'ar',
+  setLanguage: (language) => {
+    applyLanguage(language)
+    set({
+      language,
+      dir: language === 'ar' ? 'rtl' : 'ltr',
+      isRTL: language === 'ar',
+    })
+  },
 }))

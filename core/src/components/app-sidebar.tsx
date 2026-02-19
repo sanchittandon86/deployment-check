@@ -1,5 +1,6 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { useAuthStore } from '@/store';
+import { useTranslation } from 'react-i18next';
+import { useAuthStore, useLanguageStore } from '@/store';
 import {
   LayoutDashboard,
   ClipboardList,
@@ -28,16 +29,21 @@ const ICON_MAP: Record<string, typeof LayoutDashboard> = {
 
 const AppSidebar = () => {
   const user = useAuthStore((state) => state.user);
+  const { language, setLanguage } = useLanguageStore();
   const location = useLocation();
   const { isMobile, setOpenMobile } = useSidebar();
   const { availableModules, loading } = useModules();
 
+  const isArabic = language === 'ar';
+  const toggleLanguage = () => setLanguage(isArabic ? 'en' : 'ar');
+  const { t } = useTranslation();
+
   return (
-    <Sidebar collapsible="icon" className="flex h-full flex-col justify-between">
+    <Sidebar collapsible="icon" side={isArabic ? 'right' : 'left'} className="flex h-full flex-col justify-between">
       <div className="flex flex-col flex-1 min-h-0">
         {/* User Greeting - "Hello! Avinash" */}
         <SidebarHeader className="shrink-0 border-b px-4 py-3 group-data-[collapsible=icon]:hidden">
-          <p className="text-sm font-semibold truncate">Hello! {user?.name || 'User'}</p>
+          <p className="text-sm font-semibold truncate">{t('sidebar.greeting')} {user?.name || 'User'}</p>
         </SidebarHeader>
 
         {/* Navigation - dynamically from module.json (only available MFEs) */}
@@ -48,7 +54,7 @@ const AppSidebar = () => {
                 {loading ? (
                   <SidebarMenuItem>
                     <SidebarMenuButton className="text-muted-foreground" disabled>
-                      <span className="text-sm">Loading...</span>
+                      <span className="text-sm">{t('sidebar.loading')}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ) : (
@@ -92,11 +98,12 @@ const AppSidebar = () => {
         <SidebarMenu className="gap-1">
           <SidebarMenuItem>
             <SidebarMenuButton
-              tooltip="Arabic"
+              tooltip={isArabic ? 'Switch to English' : 'Switch to Arabic'}
               className="w-full justify-start bg-background border text-foreground hover:bg-accent hover:text-accent-foreground"
+              onClick={toggleLanguage}
             >
               <Globe className="h-4 w-4" />
-              <span>Arabic</span>
+              <span>{isArabic ? t('sidebar.switchToEnglish') : t('sidebar.switchToArabic')}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
@@ -106,7 +113,7 @@ const AppSidebar = () => {
               onClick={() => useAuthStore.getState().logout()}
             >
               <LogOut className="h-4 w-4" />
-              <span>Logout</span>
+              <span>{t('sidebar.logout')}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

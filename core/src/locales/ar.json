@@ -1,0 +1,17 @@
+{
+  "sidebar": {
+    "greeting": "أهلاً!",
+    "loading": "جارٍ التحميل...",
+    "logout": "تسجيل الخروج",
+    "switchToArabic": "عربي",
+    "switchToEnglish": "English"
+  },
+  "header": {
+    "toggleMenu": "فتح القائمة",
+    "accountMenu": "قائمة الحساب",
+    "myAccount": "حسابي",
+    "accountInfo": "معلومات الحساب",
+    "logout": "تسجيل الخروج",
+    "bankName": "بنك مسقط"
+  }
+}
